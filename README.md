@@ -97,3 +97,4 @@ Things you'll need to change in `cli.py`:
 - The Switch MAC address is cached in `switch_mac.txt` for faster reconnection
 - Captures are saved to the `captures/` directory
 - The attempt counter persists across restarts by counting existing files in `captures/identical/`
+- Developed and tested on Linux running in VirtualBox on a Windows host. The Bluetooth adapter and USB capture card need to be passed through to the VM via VirtualBox's USB device filters (Settings > USB)
