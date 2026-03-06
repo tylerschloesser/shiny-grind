@@ -187,7 +187,7 @@ def grind_loop(nx, ctrl, ffplay_proc):
             if pct >= 98:
                 shutil.copy(CAPTURE_PATH, os.path.join(identical_dir, f"{timestamp}.png"))
                 print("Normal Charmander. Resetting...")
-            elif pct >= 50:
+            elif pct >= 60:
                 save_path = f"/home/vboxuser/repos/shiny-grind/shiny_candidate_{timestamp}.png"
                 shutil.copy(CAPTURE_PATH, save_path)
                 print(f"POSSIBLE SHINY! ({pct:.1f}% match) Saved to {save_path}")
