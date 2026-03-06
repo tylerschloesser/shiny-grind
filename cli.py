@@ -14,12 +14,31 @@ import os
 import time
 import subprocess
 import shutil
+import urllib.request
 from PIL import Image
 
 MAC_FILE = "/home/vboxuser/repos/shiny-grind/switch_mac.txt"
 REFERENCE_PATH = "/home/vboxuser/repos/shiny-grind/reference_charmander.png"
 CAPTURE_PATH = "/home/vboxuser/repos/shiny-grind/current_capture.png"
 CAPTURES_DIR = "/home/vboxuser/repos/shiny-grind/captures"
+NTFY_TOPIC = "shiny-7jw6ltddno"
+
+
+def notify_shiny(image_path, match_pct):
+    """Send push notification (with screenshot) via ntfy.sh."""
+    try:
+        with open(image_path, "rb") as f:
+            req = urllib.request.Request(
+                f"https://ntfy.sh/{NTFY_TOPIC}",
+                data=f.read(),
+                headers={
+                    "Title": f"POSSIBLE SHINY! ({match_pct:.1f}% match)",
+                    "Filename": "shiny_candidate.png",
+                },
+            )
+            urllib.request.urlopen(req)
+    except Exception as e:
+        print(f"Notification failed: {e}")
 
 BUTTON_NAMES = {}  # reverse map for logging
 
@@ -163,13 +182,14 @@ def grind_loop(nx, ctrl, ffplay_proc):
             pct = compare_sprite()
             timestamp = time.strftime("%Y%m%d_%H%M%S")
             print(f"Sprite match: {pct:.1f}%")
-            if pct == 100:
+            if pct >= 99:
                 shutil.copy(CAPTURE_PATH, os.path.join(identical_dir, f"{timestamp}.png"))
                 print("Normal Charmander. Resetting...")
             elif pct >= 50:
                 save_path = f"/home/vboxuser/repos/shiny-grind/shiny_candidate_{timestamp}.png"
                 shutil.copy(CAPTURE_PATH, save_path)
                 print(f"POSSIBLE SHINY! ({pct:.1f}% match) Saved to {save_path}")
+                notify_shiny(save_path, pct)
                 print("Possible shiny found! Stopping.")
                 break
             else:
