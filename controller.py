@@ -19,6 +19,7 @@ from PIL import Image
 MAC_FILE = "/home/vboxuser/repos/shiny-grind/switch_mac.txt"
 REFERENCE_PATH = "/home/vboxuser/repos/shiny-grind/reference_charmander.png"
 CAPTURE_PATH = "/home/vboxuser/repos/shiny-grind/current_capture.png"
+CAPTURES_DIR = "/home/vboxuser/repos/shiny-grind/captures"
 
 BUTTON_NAMES = {}  # reverse map for logging
 
@@ -82,19 +83,33 @@ def capture_frame():
     ], capture_output=True, timeout=10)
 
 
-def compare_screenshot():
-    """Compare full screenshots. Returns (identical, pixel_match_ratio)."""
-    ref = Image.open(REFERENCE_PATH)
-    img = Image.open(CAPTURE_PATH)
-    ref_pixels = list(ref.getdata())
-    img_pixels = list(img.getdata())
-    total = len(ref_pixels)
-    matching = sum(1 for a, b in zip(ref_pixels, img_pixels) if a == b)
-    return ref_pixels == img_pixels, matching / total
+SPRITE_REGION = (210, 220, 935, 620)
+
+
+def compare_sprite():
+    """Compare sprite region only. Returns match percentage (0-100)."""
+    ref = Image.open(REFERENCE_PATH).crop(SPRITE_REGION)
+    img = Image.open(CAPTURE_PATH).crop(SPRITE_REGION)
+    ref_pixels = ref.load()
+    img_pixels = img.load()
+    w, h = ref.size
+    total = w * h
+    matching = 0
+    for y in range(h):
+        for x in range(w):
+            if ref_pixels[x, y] == img_pixels[x, y]:
+                matching += 1
+    return matching / total * 100
 
 
 def grind_loop(nx, ctrl, ffplay_proc):
-    attempt = 0
+    identical_dir = os.path.join(CAPTURES_DIR, "identical")
+    wrong_screen_dir = os.path.join(CAPTURES_DIR, "wrong_screen")
+    os.makedirs(identical_dir, exist_ok=True)
+    os.makedirs(wrong_screen_dir, exist_ok=True)
+
+    # Seed attempt counter from existing captures so restarts continue numbering
+    attempt = len([f for f in os.listdir(identical_dir) if f.endswith(".png")])
     try:
         while True:
             attempt += 1
@@ -145,19 +160,21 @@ def grind_loop(nx, ctrl, ffplay_proc):
             capture_frame()
             ffplay_proc = start_ffplay()
 
-            identical, ratio = compare_screenshot()
-            print(f"Pixel match: {ratio:.1%}")
-            if identical:
+            pct = compare_sprite()
+            timestamp = time.strftime("%Y%m%d_%H%M%S")
+            print(f"Sprite match: {pct:.1f}%")
+            if pct == 100:
+                shutil.copy(CAPTURE_PATH, os.path.join(identical_dir, f"{timestamp}.png"))
                 print("Normal Charmander. Resetting...")
-            elif ratio >= 0.5:
-                timestamp = time.strftime("%Y%m%d_%H%M%S")
+            elif pct >= 50:
                 save_path = f"/home/vboxuser/repos/shiny-grind/shiny_candidate_{timestamp}.png"
                 shutil.copy(CAPTURE_PATH, save_path)
-                print(f"DIFFERENT! Saved to {save_path}")
+                print(f"POSSIBLE SHINY! ({pct:.1f}% match) Saved to {save_path}")
                 print("Possible shiny found! Stopping.")
                 break
             else:
-                print("Too different — likely wrong screen (dropped inputs?). Retrying...")
+                shutil.copy(CAPTURE_PATH, os.path.join(wrong_screen_dir, f"{timestamp}.png"))
+                print("Wrong screen (dropped inputs?). Retrying...")
     except KeyboardInterrupt:
         print(f"\nStopped after {attempt} attempts.")
 

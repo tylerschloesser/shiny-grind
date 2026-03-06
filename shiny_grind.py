@@ -10,7 +10,7 @@ import signal
 from PIL import Image
 
 REFERENCE_PATH = "/home/vboxuser/repos/shiny-grind/reference_charmander.png"
-SPRITE_REGION = (466, 304, 860, 570)
+SPRITE_REGION = (210, 220, 935, 620)
 CAPTURE_PATH = "/home/vboxuser/repos/shiny-grind/current_capture.png"
 
 
@@ -34,11 +34,20 @@ def capture_frame():
     ], capture_output=True, timeout=10)
 
 
-def is_match():
-    ref = Image.open(REFERENCE_PATH)
-    img = Image.open(CAPTURE_PATH)
-    x1, y1, x2, y2 = SPRITE_REGION
-    return ref.crop((x1, y1, x2, y2)).tobytes() == img.crop((x1, y1, x2, y2)).tobytes()
+def compare_sprite():
+    """Compare sprite region and return match percentage."""
+    ref = Image.open(REFERENCE_PATH).crop(SPRITE_REGION)
+    img = Image.open(CAPTURE_PATH).crop(SPRITE_REGION)
+    ref_pixels = ref.load()
+    img_pixels = img.load()
+    w, h = ref.size
+    total = w * h
+    matching = 0
+    for y in range(h):
+        for x in range(w):
+            if ref_pixels[x, y] == img_pixels[x, y]:
+                matching += 1
+    return matching / total * 100
 
 
 def run(nx, ctrl, ffplay_proc):
@@ -90,15 +99,24 @@ def run(nx, ctrl, ffplay_proc):
     capture_frame()
     ffplay_proc = start_ffplay()
 
-    if is_match():
-        print("Normal Charmander. Resetting...")
-        return True, ffplay_proc
-    else:
-        timestamp = time.strftime("%Y%m%d_%H%M%S")
+    pct = compare_sprite()
+    timestamp = time.strftime("%Y%m%d_%H%M%S")
+
+    if pct == 100:
+        save_path = f"/home/vboxuser/repos/shiny-grind/captures/identical/{timestamp}.png"
+        shutil.copy(CAPTURE_PATH, save_path)
+        print(f"Normal Charmander ({pct:.1f}% match). Resetting...")
+        return "normal", ffplay_proc
+    elif pct >= 50:
         save_path = f"/home/vboxuser/repos/shiny-grind/shiny_candidate_{timestamp}.png"
         shutil.copy(CAPTURE_PATH, save_path)
-        print(f"DIFFERENT! Saved to {save_path}")
-        return False, ffplay_proc
+        print(f"POSSIBLE SHINY! ({pct:.1f}% match) Saved to {save_path}")
+        return "shiny", ffplay_proc
+    else:
+        save_path = f"/home/vboxuser/repos/shiny-grind/captures/wrong_screen/{timestamp}.png"
+        shutil.copy(CAPTURE_PATH, save_path)
+        print(f"Wrong screen ({pct:.1f}% match). Retrying...")
+        return "wrong_screen", ffplay_proc
 
 
 def main():
@@ -118,8 +136,8 @@ def main():
         while True:
             attempt += 1
             print(f"\n=== Attempt {attempt} ===")
-            is_normal, ffplay_proc = run(nx, ctrl, ffplay_proc)
-            if not is_normal:
+            result, ffplay_proc = run(nx, ctrl, ffplay_proc)
+            if result == "shiny":
                 print("Possible shiny found! Stopping.")
                 break
     finally:
