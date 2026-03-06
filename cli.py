@@ -116,7 +116,9 @@ def compare_sprite():
     matching = 0
     for y in range(h):
         for x in range(w):
-            if ref_pixels[x, y] == img_pixels[x, y]:
+            r1, g1, b1 = ref_pixels[x, y][:3]
+            r2, g2, b2 = img_pixels[x, y][:3]
+            if abs(r1 - r2) <= 20 and abs(g1 - g2) <= 20 and abs(b1 - b2) <= 20:
                 matching += 1
     return matching / total * 100
 
@@ -132,7 +134,7 @@ def grind_loop(nx, ctrl, ffplay_proc):
     try:
         while True:
             attempt += 1
-            print(f"\n=== Attempt {attempt} ===")
+            print(f"\n=== Attempt {attempt} [{time.strftime('%H:%M:%S')}] ===")
 
             # Soft reset: A + B + Start + Select
             print("Soft resetting...")
@@ -182,7 +184,7 @@ def grind_loop(nx, ctrl, ffplay_proc):
             pct = compare_sprite()
             timestamp = time.strftime("%Y%m%d_%H%M%S")
             print(f"Sprite match: {pct:.1f}%")
-            if pct >= 99:
+            if pct >= 98:
                 shutil.copy(CAPTURE_PATH, os.path.join(identical_dir, f"{timestamp}.png"))
                 print("Normal Charmander. Resetting...")
             elif pct >= 50:
