@@ -2,8 +2,6 @@
 __pycache__/
 *.pyc
 current_capture.png
-latest_frame.png
-test_capture.png
 switch_mac.txt
 shiny_candidate_*.png
 captures/

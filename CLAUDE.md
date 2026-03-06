@@ -8,22 +8,16 @@ Python automation for Pokémon Shiny hunting on Nintendo Switch. Controls a Swit
 
 ## Running
 
-All controller scripts require `sudo` for Bluetooth hardware access:
-
 ```bash
-sudo python3 controller.py      # Interactive mode (manual buttons + auto-grind)
-sudo python3 shiny_grind.py     # Headless automated grind loop
-python3 check_shiny.py [image]  # Check if a screenshot contains a shiny (no sudo needed)
+sudo python3 cli.py  # Interactive mode (manual buttons) + 'go' for auto-grind loop
 ```
 
 The virtual environment is at `.venv/`. Key dependencies: `nxbt`, `Pillow`. System dependencies: `ffmpeg`, `ffplay`, `wmctrl`, `xset`.
 
 ## Architecture
 
-- **controller.py** — Interactive controller with manual button input and an auto-grind loop. Maps human-readable button names to NXBT enums.
-- **shiny_grind.py** — Hands-off grind loop: resets game, captures screenshot, compares against reference, classifies result, repeats.
-- **check_shiny.py** — Standalone image comparison utility. Contains `compare_sprite()` which compares the sprite region pixel-by-pixel.
-- **test_connection.py** — NXBT Bluetooth connection test.
+- **cli.py** — Interactive controller with manual button input and an auto-grind loop. Maps human-readable button names to NXBT enums. Contains `compare_sprite()` for sprite-region pixel comparison.
+- **reference_charmander.png** — Reference screenshot of a normal Charmander used for comparison.
 
 ## Image Comparison Thresholds
 
