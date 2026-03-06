@@ -44,6 +44,12 @@ On startup the script:
 
 For the first connection, the Switch must be on the "Change Grip/Order" screen (found in the Controllers menu). Once paired, the MAC address is saved to `switch_mac.txt` and future launches will reconnect automatically without needing that screen.
 
+To view the Switch output before launching `cli.py` (useful for navigating to the Change Grip/Order screen or testing your capture card):
+
+```bash
+ffplay -f v4l2 -video_size 1920x1080 -i /dev/video0
+```
+
 Once connected, you get an interactive prompt. Use it to navigate to the point in your game where the soft-reset loop should begin — `go` assumes you're already in-game and ready for a soft reset.
 
 - Type button names to press them: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `plus`/`start`, `minus`/`select`, `up`, `down`, `left`, `right`, `home`
