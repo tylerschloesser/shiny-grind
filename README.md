@@ -42,7 +42,9 @@ On startup the script:
 2. Opens a live video feed from the capture card via `ffplay`
 3. Connects to the Switch as a Pro Controller over Bluetooth
 
-Once connected, you get an interactive prompt:
+For the first connection, the Switch must be on the "Change Grip/Order" screen (found in the Controllers menu). Once paired, the MAC address is saved to `switch_mac.txt` and future launches will reconnect automatically without needing that screen.
+
+Once connected, you get an interactive prompt. Use it to navigate to the point in your game where the soft-reset loop should begin — `go` assumes you're already in-game and ready for a soft reset.
 
 - Type button names to press them: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `plus`/`start`, `minus`/`select`, `up`, `down`, `left`, `right`, `home`
 - Type multiple buttons separated by spaces for simultaneous presses: `a b`
