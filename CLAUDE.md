@@ -22,9 +22,9 @@ The virtual environment is at `.venv/`. Key dependencies: `nxbt`, `Pillow`. Syst
 ## Image Comparison Thresholds
 
 Sprite-region-only comparison (bounding box `(210, 220, 935, 620)`) against `reference_charmander.png`. This avoids false positives from nature/gender/ID changes across encounters:
-- **100% match** → Normal encounter (saved to `captures/identical/`)
-- **50–99% match** → Possible shiny candidate (saved as `shiny_candidate_*.png`, stops grinding)
-- **<50% match** → Wrong screen / dropped input (saved to `captures/wrong_screen/`, retries)
+- **>= 98% match** → Normal encounter (saved to `captures/identical/`)
+- **60–97% match** → Possible shiny candidate (saved as `shiny_candidate_*.png`, stops grinding)
+- **< 60% match** → Wrong screen / dropped input (saved to `captures/wrong_screen/`, retries)
 
 ## Conventions
 
