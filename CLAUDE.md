@@ -18,6 +18,7 @@ The virtual environment is at `.venv/`. Key dependencies: `nxbt`, `Pillow`. Syst
 
 - **cli.py** — Interactive controller with manual button input and an auto-grind loop. Maps human-readable button names to NXBT enums. Contains `compare_sprite()` for sprite-region pixel comparison.
 - **reference_charmander.png** — Reference screenshot of a normal Charmander used for comparison.
+- **reference_shiny_charmander.png** — Reference screenshot of a shiny (golden) Charmander for visual comparison.
 
 ## Image Comparison Thresholds
 
